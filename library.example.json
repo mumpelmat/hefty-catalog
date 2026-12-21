@@ -1,0 +1,5 @@
+[
+  "github:owner/repo",
+  "github:owner/repo//parts@v1",
+  "web:https://owner.github.io/parts/hew.json"
+]

@@ -31,6 +31,22 @@ Hefty reads
 
 ## Adding a source
 
+`library.json` is plain JSON and holds no comments. `library.example.json`
+shows the forms a reference takes; the build never reads it:
+
+```json
+[
+  "github:owner/repo",
+  "github:owner/repo//parts@v1",
+  "web:https://owner.github.io/parts/hew.json"
+]
+```
+
+The first is a GitHub repository with its `hew.json` at the top, the second
+a folder in it at a tag or branch, the third an index file on any https
+host.
+
+
 1. Add its reference to `library.json`, keeping the list sorted.
 2. On a pull request, the `Check listing` workflow runs
    `hew-cli catalog check` on every reference the pull request adds.

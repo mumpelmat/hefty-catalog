@@ -1,0 +1,71 @@
+name: Build catalog
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-catalog
+  cancel-in-progress: false
+
+env:
+  HEW_CLI_VERSION: '1.5.2'
+  HEW_CLI_SHA256: 'fbd80f2233ceaaf1b4bea0ab1a1c352027f6f513a601ce8089f8d1b8a8e56954'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: catalog
+
+      - name: Fetch hew-cli
+        run: |
+          set -euo pipefail
+          asset="hew-cli-v${HEW_CLI_VERSION}-linux-x86_64.tar.gz"
+          curl -fsSL -o "$asset" "https://github.com/hew3d/hew/releases/download/v${HEW_CLI_VERSION}/${asset}"
+          echo "${HEW_CLI_SHA256}  ${asset}" | sha256sum -c -
+          mkdir -p bin
+          tar -xzf "$asset" -C bin
+          ./bin/hew-cli --version || true
+
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p previous
+          if git -C catalog ls-remote --exit-code --heads origin data >/dev/null; then
+            git -C catalog fetch --depth 1 origin data
+            git -C catalog archive FETCH_HEAD | tar -x -C previous
+          fi
+          ./bin/hew-cli catalog build catalog --out out --previous previous
+
+      - name: Publish to data
+        run: |
+          set -euo pipefail
+          # Nothing changed but the build time: keep the branch as it is.
+          mkdir -p previous/sources out/sources
+          if [ -f previous/catalog.json ] \
+            && diff <(jq -S 'del(.built)' previous/catalog.json) <(jq -S 'del(.built)' out/catalog.json) >/dev/null \
+            && diff -r previous/sources out/sources >/dev/null 2>&1; then
+            echo "No change."
+            exit 0
+          fi
+          cd catalog
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --orphan data-build
+          git rm -rq --cached .
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R ../out/. .
+          git add -A
+          git commit -qm "Build catalog from ${GITHUB_SHA}"
+          git push --force origin HEAD:data

@@ -1,0 +1,57 @@
+name: Check listing
+
+on:
+  pull_request:
+    paths:
+      - library.json
+      - removed.json
+
+permissions:
+  contents: read
+
+env:
+  HEW_CLI_VERSION: '1.5.2'
+  HEW_CLI_SHA256: 'fbd80f2233ceaaf1b4bea0ab1a1c352027f6f513a601ce8089f8d1b8a8e56954'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Lists are well formed
+        run: |
+          set -euo pipefail
+          jq -e 'type == "array" and all(.[]; type == "string") and . == unique' library.json >/dev/null \
+            || { echo "::error file=library.json::library.json must be a sorted list of unique strings."; exit 1; }
+          jq -e 'type == "array" and all(.[]; type == "object" and (.source | type) == "string")' removed.json >/dev/null \
+            || { echo "::error file=removed.json::removed.json must be a list of objects, each with a source."; exit 1; }
+
+      - name: Fetch hew-cli
+        run: |
+          set -euo pipefail
+          asset="hew-cli-v${HEW_CLI_VERSION}-linux-x86_64.tar.gz"
+          curl -fsSL -o "$asset" "https://github.com/hew3d/hew/releases/download/v${HEW_CLI_VERSION}/${asset}"
+          echo "${HEW_CLI_SHA256}  ${asset}" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$asset" -C "$RUNNER_TEMP/bin"
+
+      - name: Check the added sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          git show "$BASE:library.json" 2>/dev/null | jq -r '.[]' | sort > before.txt || : > before.txt
+          jq -r '.[]' library.json | sort > after.txt
+          comm -13 before.txt after.txt > added.txt
+          status=0
+          while IFS= read -r ref; do
+            echo "::group::$ref"
+            "$RUNNER_TEMP/bin/hew-cli" catalog check -- "$ref" || status=1
+            echo "::endgroup::"
+          done < added.txt
+          [ -s added.txt ] || echo "No source added."
+          exit "$status"

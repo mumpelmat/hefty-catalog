@@ -1,0 +1,96 @@
+{
+  "hew": 1,
+  "name": "Hefty",
+  "description": "The standard library of Hefty.",
+  "author": null,
+  "homepage": "https://github.com/mumpelmat/hefty-catalog",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "items": [
+    {
+      "id": "6cb6432a-420b-46a3-aaca-a7a7f690a64a",
+      "path": "Components/Hank.hew",
+      "name": "Hank",
+      "category": "Components",
+      "keywords": [],
+      "collection": null,
+      "sha256": "c38c2653c248a1a402b5da084e353cfaa3a51613ffb60e2a425b7ef756c0a00d",
+      "bytes": 148856,
+      "thumbnail": "thumbnails/c38c2653c248a1a402b5da084e353cfaa3a51613ffb60e2a425b7ef756c0a00d.png",
+      "license": null
+    },
+    {
+      "id": "3f48ea0a-feac-4822-aa93-6ea0ebe04bc9",
+      "path": "Components/architect-3f48ea.hew",
+      "name": "Architect",
+      "category": "Components",
+      "keywords": [],
+      "collection": null,
+      "sha256": "7738dff9fb574f1425de2f4cd9ae1d83f42a55b9f9c4f31f5d313cd944633d06",
+      "bytes": 93419,
+      "thumbnail": "thumbnails/7738dff9fb574f1425de2f4cd9ae1d83f42a55b9f9c4f31f5d313cd944633d06.png",
+      "license": null
+    },
+    {
+      "id": "69881574-f172-4386-a8e1-84a0a8fcb954",
+      "path": "Components/chip-the-cat-698815.hew",
+      "name": "Chip the Cat",
+      "category": "Components",
+      "keywords": [],
+      "collection": null,
+      "sha256": "1e864392c2819d083bc5363ee9c78455df305fdda0dfc89c30769cff2aa16022",
+      "bytes": 83060,
+      "thumbnail": "thumbnails/1e864392c2819d083bc5363ee9c78455df305fdda0dfc89c30769cff2aa16022.png",
+      "license": null
+    },
+    {
+      "id": "d90bc352-6a9f-438d-a3f8-da0340a727e2",
+      "path": "Components/girl-with-cup-d90bc3.hew",
+      "name": "Girl with cup",
+      "category": "Components",
+      "keywords": [],
+      "collection": null,
+      "sha256": "d80e4e4e7cb016f397906d64f6b5532e315a9c26a1cbe5620618fd214e3f3eee",
+      "bytes": 74302,
+      "thumbnail": "thumbnails/d80e4e4e7cb016f397906d64f6b5532e315a9c26a1cbe5620618fd214e3f3eee.png",
+      "license": null
+    },
+    {
+      "id": "c1d374bb-a4f4-49db-9bd1-771dba8c4af6",
+      "path": "Components/guy-with-cam-c1d374.hew",
+      "name": "Guy with cam",
+      "category": "Components",
+      "keywords": [],
+      "collection": null,
+      "sha256": "78d103cd6d0b438b22bc5add110f6ea1badec673276423d23bd7839c3f79a388",
+      "bytes": 73397,
+      "thumbnail": "thumbnails/78d103cd6d0b438b22bc5add110f6ea1badec673276423d23bd7839c3f79a388.png",
+      "license": null
+    },
+    {
+      "id": "b92e40d8-2ad9-4f1c-a5dc-282d80ca23e0",
+      "path": "Components/woman-with-a-plan-b92e40.hew",
+      "name": "Woman with a plan",
+      "category": "Components",
+      "keywords": [],
+      "collection": null,
+      "sha256": "b091a74561f9b44a62fd01e69c5cd21a22c4c8b200dd8e1da90c2787c71816d1",
+      "bytes": 61303,
+      "thumbnail": "thumbnails/b091a74561f9b44a62fd01e69c5cd21a22c4c8b200dd8e1da90c2787c71816d1.png",
+      "license": null
+    },
+    {
+      "id": "f4f9ed56-ca1e-49ca-99c4-4ef498bc04af",
+      "path": "Models/japan-pavillion-f4f9ed.hew",
+      "name": "Japan Pavillion",
+      "category": "Components",
+      "keywords": [],
+      "collection": null,
+      "sha256": "f22dca240546939bfa67a03c7b8cc8e5a863d2ea2f0989797b2ae3708ab775b1",
+      "bytes": 1136721,
+      "thumbnail": "thumbnails/f22dca240546939bfa67a03c7b8cc8e5a863d2ea2f0989797b2ae3708ab775b1.png",
+      "license": null
+    }
+  ],
+  "plugins": []
+}

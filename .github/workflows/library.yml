@@ -1,0 +1,86 @@
+name: Standard library
+
+# Checks the items in library/, writes their index and thumbnails, and puts
+# the result on the `library` branch, which Hefty reads. A file that is not in
+# order stops the run by name, and the branch stays as it was.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'library/**'
+      - '.github/workflows/library.yml'
+  pull_request:
+    paths:
+      - 'library/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: standard-library-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # The first release whose hew-cli lists styles.
+  HEFTY_VERSION: '1.7.2'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch hew-cli
+        run: |
+          set -euo pipefail
+          asset="hew-cli-v${HEFTY_VERSION}-linux-x86_64.tar.gz"
+          base="https://github.com/mumpelmat/hefty-3d/releases/download/v${HEFTY_VERSION}"
+          mkdir -p "$RUNNER_TEMP/bin"
+          cd "$RUNNER_TEMP"
+          curl -fsSL -O "$base/$asset"
+          curl -fsSL -O "$base/$asset.sha256"
+          echo "$(cut -d' ' -f1 "$asset.sha256")  $asset" | sha256sum -c -
+          tar -xzf "$asset" -C bin
+
+      - name: Check the items and write the index
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/out"
+          (cd library && find . -type f -name '*.hew' -print0 | xargs -0 -r cp --parents -t "$RUNNER_TEMP/out")
+          if ! "$RUNNER_TEMP/bin/hew-cli" library index "$RUNNER_TEMP/out" \
+            --name 'Hefty' \
+            --description 'The standard library of Hefty.' \
+            --homepage 'https://github.com/mumpelmat/hefty-catalog' \
+            --license 'CC0-1.0' \
+            --license-url 'https://creativecommons.org/publicdomain/zero/1.0/' 2> error.txt; then
+            echo "::error title=Not published::$(tr '\n' ' ' < error.txt)"
+            exit 1
+          fi
+          cat error.txt
+
+      - name: Publish to the library branch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin library >/dev/null; then
+            git fetch --depth 1 origin library
+            mkdir "$RUNNER_TEMP/before"
+            git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/before"
+            if diff -r "$RUNNER_TEMP/before" "$RUNNER_TEMP/out" >/dev/null; then
+              echo "No change."
+              exit 0
+            fi
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --orphan library-build
+          git rm -rq --cached .
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "$RUNNER_TEMP/out/." .
+          git add -A
+          git commit -qm "Build the standard library from ${GITHUB_SHA}"
+          git push --force origin HEAD:library
